@@ -149,11 +149,16 @@ while ($true) {
     if ($devs -match '\?') {
         Write-Host "[!] Fastboot detected unreadable serial (????????????) - normal first-boot quirk!" -ForegroundColor Yellow
     } else {
-        $missingDrv = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'VID_18D1' -and $_.Status -ne 'OK' }
-        if ($missingDrv) {
-            Write-Host "[!] Windows sees STB USB device WITHOUT a fastboot driver!" -ForegroundColor Red
-            Write-Host "    Fix: Win+X -> Device Manager -> Right-click 'Android' -> Update driver" -ForegroundColor Yellow
-            Write-Host "      -> Browse my computer -> Let me pick -> Universal Serial Bus devices -> WinUsb Device" -ForegroundColor Yellow
+        $fbPnp = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'VID_18D1' }
+        $badDrv = $false
+        foreach ($p in $fbPnp) {
+            $prov = (Get-PnpDeviceProperty -InstanceId $p.InstanceId -KeyName DEVPKEY_Device_DriverProvider -ErrorAction SilentlyContinue).Data
+            if ($p.Status -ne 'OK' -or ($prov -match 'OPPO|Legacy')) { $badDrv = $true }
+        }
+        if ($badDrv) {
+            Write-Host "[!] Windows sees STB USB device, but driver is missing or outdated (e.g. OPPO 2012 legacy driver)!" -ForegroundColor Red
+            Write-Host "    Fix: Win+X -> Device Manager -> Right-click 'Android' / 'Android Bootloader Interface'" -ForegroundColor Yellow
+            Write-Host "      -> Update driver -> Browse my computer -> Let me pick -> Universal Serial Bus devices -> WinUsb Device" -ForegroundColor Yellow
         } else {
             Write-Host "[!] No fastboot device detected yet." -ForegroundColor Yellow
         }

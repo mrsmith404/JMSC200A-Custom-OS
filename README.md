@@ -117,7 +117,7 @@ On `JMSC200A` (`ohm`), running `adb reboot fastboot` directly often causes `fast
 ### 6. Troubleshooting: If Fastboot Still Does Not Detect (`< waiting for any device >` / `????????????`)
 - **Wrong order:** If you ran `adb reboot fastboot` directly instead of `adb reboot bootloader` first, reboot back to Android (`Reboot system now`) and start from `adb reboot bootloader` with the USB-A to USB-A cable already plugged into the **USB 2.0 (black)** port.
 - **Serial stays `????????????` or blank:** Unplug the cable from the **PC/laptop** for 2 seconds and plug it back in while leaving the STB end connected.
-- **Driver conflict (shows in Device Manager, missing in `fastboot devices`):** Follow **Section 3 (Method 1 — WinUsb Device)** above to replace any old/broken vendor driver with **WinUsb Device** or the latest Google **Android Bootloader Interface** driver.
+- **Driver conflict (shows `OK` in Device Manager, missing in `fastboot devices`):** Old vendor drivers (such as `OPPO, Inc. 2012 android_winusb.inf`) show `OK` in Device Manager yet cause `fastboot devices` to return blank or `????????????`. Follow **Section 3 (Method 1 — WinUsb Device)** above to replace the driver with **`Universal Serial Bus devices → WinUsb Device`** (or latest Google **`Android Bootloader Interface`**).
 
 ---
 
