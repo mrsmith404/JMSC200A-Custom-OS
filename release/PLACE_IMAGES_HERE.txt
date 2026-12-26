@@ -1,0 +1,19 @@
+Place the built (or downloaded GitHub Release) JMSC200A images in this folder before running 1-Click-Flash.bat:
+
+Required files in release\:
+  - super_custom.img      (2,147,483,648 bytes / 2 GiB)
+  - boot_a.img            (Magisk-patched JMSC200A boot_a.img, 67,108,864 bytes)
+  - odm_ext_custom.img    (16,777,216 bytes, carries Google TV bootup.bmp)
+  - vbmeta_a.img          (2,097,152 bytes)
+  - vbmeta_system_a.img   (2,097,152 bytes)
+
+Optional:
+  - logo_custom.img       (8,388,608 bytes)
+
+For stock rollback (1-Click-Restore.bat), place your device's stock dump files in backup_stock\dump\:
+  - super_stock.img
+  - boot_a.img
+  - odm_ext_a.img
+  - logo.img
+  - vbmeta_a.img
+  - vbmeta_system_a.img

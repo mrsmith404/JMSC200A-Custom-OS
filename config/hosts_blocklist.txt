@@ -1,0 +1,10 @@
+127.0.0.1       localhost
+::1             ip6-localhost
+127.0.0.1       acs.jio.ril.com
+127.0.0.1       stbacs.jio.ril.com
+127.0.0.1       acs.oss.jio.com
+127.0.0.1       tr069.jio.com
+127.0.0.1       fota.jio.com
+127.0.0.1       stbfota.jio.com
+127.0.0.1       jiodeviceheartbeat-v4.jio.com
+127.0.0.1       jiodeviceheartbeat-v6.jio.com

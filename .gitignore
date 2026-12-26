@@ -1,0 +1,14 @@
+# Large binary dumps and build intermediates (exceed GitHub 100 MB limit)
+*.img
+*.bin
+*.7z
+*.zip
+!assets/custom_boot/bootanimation.zip
+work/
+backup_stock/
+platform-tools/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
