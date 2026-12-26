@@ -1,7 +1,10 @@
-Place the built (or downloaded GitHub Release) JMSC200A images in this folder before running 1-Click-Flash.bat:
+Download the prebuilt v4.0.0 files from:
+  https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0
+
+Place them in this release\ folder before running 1-Click-Flash.bat:
 
 Required files in release\:
-  - super_custom.img      (2,147,483,648 bytes / 2 GiB)
+  - super_custom.img      (2,147,483,648 bytes — or keep super_custom.img.zip here and flash_custom_rom.ps1 will extract it automatically!)
   - boot_a.img            (Magisk-patched JMSC200A boot_a.img, 67,108,864 bytes)
   - odm_ext_custom.img    (16,777,216 bytes, carries Google TV bootup.bmp)
   - vbmeta_a.img          (2,097,152 bytes)

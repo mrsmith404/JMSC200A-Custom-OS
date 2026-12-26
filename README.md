@@ -97,7 +97,7 @@ On `JMSC200A` (`ohm`), running `adb reboot fastboot` directly often causes `fast
 ## Option A: 1-Click Flashing (Prebuilt Release Bundle)
 
 1. Install **Android SDK Platform-Tools** (`adb.exe` & `fastboot.exe` in `PATH`, or copy them into `.\platform-tools\`).
-2. Place the release images (`super_custom.img`, `boot_a.img`, `odm_ext_custom.img`, `vbmeta_a.img`, `vbmeta_system_a.img`) into **`release\`** (see `release\PLACE_IMAGES_HERE.txt`).
+2. Download all files from **[Releases → `v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0)** (`super_custom.img.zip`, `boot_a.img`, `odm_ext_custom.img`, `vbmeta_a.img`, `vbmeta_system_a.img`) and place them directly into **`release\`** *(you can extract `super_custom.img.zip`, or leave it zipped inside `release\` and the script will extract it automatically)*.
 3. Double-click **`1-Click-Flash.bat`** (or run `.\scripts\guided_flash.ps1`):
    - Automatically handles `adb reboot bootloader`, guides you through the 2-second laptop replug if `????????????` appears, transitions to `fastbootd`, disables AVB/verity (`vbmeta_a`, `vbmeta_system_a`), flashes `boot_a`, `odm_ext_a`, `super_custom.img`, and reboots (`~2m 15s`).
 

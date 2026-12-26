@@ -25,10 +25,17 @@ function Resolve-Tool([string]$Name, [string]$Explicit) {
 $FastbootExe = Resolve-Tool "fastboot.exe" $FastbootExe
 
 $SuperImg = Join-Path $RelDir "super_custom.img"
+$SuperZip = Join-Path $RelDir "super_custom.img.zip"
 $BootImg = Join-Path $RelDir "boot_a.img"
 $OdmExtImg = Join-Path $RelDir "odm_ext_custom.img"
 $VbmetaImg = Join-Path $RelDir "vbmeta_a.img"
 $VbmetaSysImg = Join-Path $RelDir "vbmeta_system_a.img"
+
+if (-not (Test-Path $SuperImg) -and (Test-Path $SuperZip)) {
+    Write-Host "Extracting super_custom.img.zip -> super_custom.img ..." -ForegroundColor Cyan
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($SuperZip, $RelDir)
+}
 
 foreach ($f in @($SuperImg, $BootImg, $OdmExtImg, $VbmetaImg, $VbmetaSysImg)) {
     if (-not (Test-Path $f)) { throw "Missing required image: $f" }
