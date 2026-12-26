@@ -149,7 +149,14 @@ while ($true) {
     if ($devs -match '\?') {
         Write-Host "[!] Fastboot detected unreadable serial (????????????) - normal first-boot quirk!" -ForegroundColor Yellow
     } else {
-        Write-Host "[!] No fastboot device detected yet." -ForegroundColor Yellow
+        $missingDrv = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'VID_18D1' -and $_.Status -ne 'OK' }
+        if ($missingDrv) {
+            Write-Host "[!] Windows sees STB USB device WITHOUT a fastboot driver!" -ForegroundColor Red
+            Write-Host "    Fix: Win+X -> Device Manager -> Right-click 'Android' -> Update driver" -ForegroundColor Yellow
+            Write-Host "      -> Browse my computer -> Let me pick -> Universal Serial Bus devices -> WinUsb Device" -ForegroundColor Yellow
+        } else {
+            Write-Host "[!] No fastboot device detected yet." -ForegroundColor Yellow
+        }
     }
     Write-Host "    -> Unplug USB cable from LAPTOP for 2 seconds, plug back in (keep STB USB 2.0 connected),"
     Read-Host "    -> then press Enter to re-check"
