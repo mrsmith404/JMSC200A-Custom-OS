@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
 $RelDir = Join-Path $RepoRoot "release"
-$ReleaseBaseUrl = "https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/download/v4.0.0"
+$ReleaseBaseUrl = "https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/download/v4.1.0"
 
 function Ensure-PlatformTools {
     $cmdAdb = Get-Command "adb.exe" -ErrorAction SilentlyContinue
@@ -59,7 +59,7 @@ function Ensure-ReleaseImages {
 
     if ($missing.Count -gt 0) {
         Write-Host "[*] Missing ROM image(s) in release\: $($missing -join ', ')" -ForegroundColor Yellow
-        $ans = Read-Host "Download prebuilt v4.0.0 ROM images from GitHub Release now (~1.01 GB)? [Y/n]"
+        $ans = Read-Host "Download prebuilt v4.1.0 ROM images from GitHub Release now (~1.01 GB)? [Y/n]"
         if ($ans -and $ans -notmatch '^[Yy]') {
             throw "Cannot flash without required images in $RelDir"
         }
@@ -107,7 +107,7 @@ Write-Host "==========================================================" -Foregro
 if ($Restore) {
     Write-Host "  JMSC200A Stock ROM Restorer (mrsmith404)" -ForegroundColor Yellow
 } else {
-    Write-Host "  JMSC200A Custom TV OS v4.0.0 Flasher (mrsmith404)" -ForegroundColor Green
+    Write-Host "  JMSC200A Custom TV OS v4.1.0 Flasher (mrsmith404)" -ForegroundColor Green
 }
 Write-Host "==========================================================" -ForegroundColor Cyan
 

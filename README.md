@@ -19,10 +19,10 @@ A **100% reset-proof, debloated, Google TV–styled Custom OS** built and verifi
 2. Double-click **`1-Click-Flash.bat`**.
 3. The script **automatically** handles everything for you:
    - Downloads Google `platform-tools` (`adb.exe` / `fastboot.exe`) if not installed.
-   - Downloads the prebuilt `v4.0.0` ROM images from [Releases](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0), extracts `super_custom.img.zip`, and verifies SHA-256 checksums.
+   - Downloads the prebuilt `v4.1.0` ROM images from [Releases](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.1.0), extracts `super_custom.img.zip`, and verifies SHA-256 checksums.
    - Reboots your STB to `bootloader`, guides you through the 2-second USB replug if `????????????` appears, transitions to `fastbootd`, and flashes everything (`~2m 15s`).
 
-*(Prefer manual download? Grab `JMSC200A-v4.0.0-FlashKit.zip` + the `.img` files from [Releases `v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0) into one folder, extract `JMSC200A-v4.0.0-FlashKit.zip`, and double-click `1-Click-Flash.bat`.)*
+*(Prefer manual download? Grab `JMSC200A-v4.1.0-FlashKit.zip` + the `.img` files from [Releases `v4.1.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.1.0) into one folder, extract `JMSC200A-v4.1.0-FlashKit.zip`, and double-click `1-Click-Flash.bat`.)*
 
 ---
 
@@ -31,7 +31,8 @@ A **100% reset-proof, debloated, Google TV–styled Custom OS** built and verifi
 | Category | Included / Modified |
 | :--- | :--- |
 | **Build Info** | `ro.build.display.id=JMSC200A-CustomTV-mrsmith404`, `ro.build.type=userdebug` (7-tap Developer unlock works!) |
-| **Launcher** | [`CleanYourTV`](https://github.com/Gathin23/cleanyourtv) (`com.gathin.tvhome`) set as default Home with **`ambient-glass`** theme (`config.json` + 8 wallpapers + `captions.txt`) auto-seeded on first boot |
+| **Launcher** | [`CleanYourTV`](https://github.com/Gathin23/cleanyourtv) (`com.gathin.tvhome`) set as default Home with **`ambient-glass`** theme (`config.json` + 8 wallpapers + `captions.txt`) auto-seeded and refreshed on every boot after `/sdcard` FUSE mount |
+| **Bluetooth Audio** | Third-party Bluetooth speakers/headphones pairing fixed (`BTRemoteServer` removed so `PAIRING_REQUEST` isn't aborted, while keeping `iWediaBle` intact for physical Jio BLE remote pairing) |
 | **Kept Jio Apps** | `JioLiveTV`, `JioTV+`, `JioStore` (manual UI installs working; silent auto-install/ad receivers disabled), `Jio Account (SSO)`, `JioCastDialServer`, `JioRcuUpdate` |
 | **Google TV Stack** | `MindTheGapps-11-ATV` with extracted `lib/arm/*.so` (`AndroidMediaShell`, `Katniss`, `PrebuiltGmsCorePano`, `Tubesky`, `talkback`), Play Store, `GoogleTTS`, `DocumentsUI` |
 | **Voice Assistant & Mic** | Updated `Katniss` splits (`15040477`) + `AtvRemoteOverlay` + keylayouts + multi-pass `ensure_assistant` (`ROLE_ASSISTANT` + `voice_interaction_service`) surviving both reboots and Factory Resets |
@@ -40,7 +41,7 @@ A **100% reset-proof, debloated, Google TV–styled Custom OS** built and verifi
 | **Root (`Magisk`)** | `Magisk` auto-installed to `/data/app/` as a **user app** on first boot (eliminates Magisk's *"Abnormal state: Running this app as a system app isn't supported"* popup after Factory Reset) |
 | **Remote Remapper** | `hotkeys_daemon.sh` + `busybox httpd` (`http://<STB_IP>:8080` Web UI) running natively as `init` services via `mrsmith_custom.rc` |
 | **Boot Branding** | `bootup.bmp` (`odm_ext_a`) replaced with clean **Google TV** splash + **Google TV** animated `bootanimation.zip` with `github.com/mrsmith404` |
-| **OTA / Bloat Removed** | Permanently deleted `JioLauncher`, `TVLauncher`, `TVRecommendations`, `JioHttpUpdate`, `JioUsbUpdate`, `JioAdsPushService`, `JioCommandReceiver`, `JioRemoteDiagnostics`, `JioSurveillance`, `JioSmartStats`, `JioSTBSetup`, `JioSimpleSetup`, `JioUniversalSetup`, `JioSettings`, `TR069`, `PODLogService`, `AKA` (`com.jio.adc.aka`), `Bioscope` (`com.jio.bioscopecontentservice`), `JioMemoryManager`, `JioAppOptimizer`, `JioBackgroundScheduler`, `JioSTBInactivityTimer`, `JioVoice`, `JioScreensaver`; OTA/ACS/TR-069 domains blocked in `/system/etc/hosts` |
+| **OTA / Bloat Removed** | Permanently deleted `JioLauncher`, `TVLauncher`, `TVRecommendations`, `JioHttpUpdate`, `JioUsbUpdate`, `JioAdsPushService`, `JioCommandReceiver`, `JioRemoteDiagnostics`, `JioSurveillance`, `JioSmartStats`, `JioSTBSetup`, `JioSimpleSetup`, `JioUniversalSetup`, `JioSettings`, `TR069`, `PODLogService`, `AKA` (`com.jio.adc.aka`), `Bioscope` (`com.jio.bioscopecontentservice`), `JioMemoryManager`, `JioAppOptimizer`, `JioBackgroundScheduler`, `JioSTBInactivityTimer`, `JioVoice`, `JioScreensaver`, `BTRemoteServer`; OTA/ACS/TR-069 domains blocked in `/system/etc/hosts` |
 
 ---
 
@@ -118,8 +119,8 @@ On `JMSC200A` (`ohm`), running `adb reboot fastboot` directly often causes `fast
 
 ## Option A: 1-Click Flashing (Automatic or Manual Release Download)
 
-- **Automatic (Recommended):** Just extract the repo ZIP and double-click **`1-Click-Flash.bat`**. It automatically downloads `platform-tools` (if missing) + all [`v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0) images, verifies SHA-256, extracts `super_custom.img.zip`, and flashes via `bootloader` → `fastbootd`.
-- **Manual / Offline:** Download all assets from **[Releases → `v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0)** into `release\` (or beside `1-Click-Flash.bat`), then double-click **`1-Click-Flash.bat`**.
+- **Automatic (Recommended):** Just extract the repo ZIP and double-click **`1-Click-Flash.bat`**. It automatically downloads `platform-tools` (if missing) + all [`v4.1.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.1.0) images, verifies SHA-256, extracts `super_custom.img.zip`, and flashes via `bootloader` → `fastbootd`.
+- **Manual / Offline:** Download all assets from **[Releases → `v4.1.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.1.0)** into `release\` (or beside `1-Click-Flash.bat`), then double-click **`1-Click-Flash.bat`**.
 
 ### Rollback to Stock Anytime
 With your backed-up stock files in `backup_stock\dump\`, double-click **`1-Click-Restore.bat`** to restore `vbmeta_a`, `vbmeta_system_a`, `boot_a`, `odm_ext_a`, `logo`, and `super_stock.img`.

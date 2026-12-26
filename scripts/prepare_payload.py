@@ -318,13 +318,26 @@ if [ ! -f /data/system/.mrsmith_v4_done ]; then
     settings put secure default_input_method com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
 
     cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity >/dev/null 2>&1 || true
-    if [ -d /system/etc/mrsmith_theme ]; then
-        W=0
-        while [ "$W" -lt 20 ]; do
-            [ -d /sdcard/Android ] && break
-            sleep 1
-            W=$((W + 1))
-        done
+    touch /data/system/.mrsmith_v4_done
+fi
+
+# Prevent Jio virtual-remote server from aborting Bluetooth speaker PAIRING_REQUEST broadcasts
+pm disable-user --user 0 com.jio.remote.btserver >/dev/null 2>&1 || true
+
+# Seed CleanYourTV theme if missing and reload after /sdcard FUSE finishes mounting
+ensure_clean_home_wallpapers() {
+    [ -d /system/etc/mrsmith_theme ] || return 0
+    W=0
+    while [ "$W" -lt 20 ]; do
+        [ -d /sdcard/Android/data ] && break
+        sleep 1
+        W=$((W + 1))
+    done
+    sleep 2
+
+    THEME_WALLS="/sdcard/Android/data/com.gathin.tvhome/files/wallpapers"
+    THEME_CFG="/sdcard/Android/data/com.gathin.tvhome/files/config.json"
+    if [ ! -f "$THEME_CFG" ] || [ ! -d "$THEME_WALLS" ] || [ -z "$(ls -A "$THEME_WALLS" 2>/dev/null)" ]; then
         content delete --uri content://com.gathin.tvhome.theme/wallpapers >> "$LOG" 2>&1 || true
         content write --uri content://com.gathin.tvhome.theme/config.json < /system/etc/mrsmith_theme/config.json >> "$LOG" 2>&1 || true
         for wf in /system/etc/mrsmith_theme/wallpapers/*; do
@@ -332,14 +345,19 @@ if [ ! -f /data/system/.mrsmith_v4_done ]; then
             content write --uri "content://com.gathin.tvhome.theme/wallpapers/$(basename "$wf")" < "$wf" >> "$LOG" 2>&1 || true
         done
         echo "mrsmith_v4_ambient_glass" | content write --uri content://com.gathin.tvhome.theme/theme_revision >> "$LOG" 2>&1 || true
-        sleep 1
+        echo "theme seeded" >> "$LOG"
+    fi
+
+    if dumpsys window windows 2>/dev/null | grep -q "mCurrentFocus=.*com\\.gathin\\.tvhome"; then
         am force-stop com.gathin.tvhome >/dev/null 2>&1 || true
         sleep 1
         am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
+    else
+        am force-stop com.gathin.tvhome >/dev/null 2>&1 || true
     fi
+}
 
-    touch /data/system/.mrsmith_v4_done
-fi
+ensure_clean_home_wallpapers
 
 ensure_assistant() {
     KATNISS_VIS="com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService"

@@ -108,7 +108,7 @@ mkdir -p "$SROOT/app" "$SROOT/priv-app" "$SROOT/etc/permissions" "$SROOT/etc/ini
 
 # Remove Jio bloat, OTA, Launcher, Telemetry, task killers, and system-app Magisk (moved to user app)
 rm -rf "$SROOT/app/Magisk"
-for b in JioLauncher JioHttpUpdate JioUsbUpdate JioAdsPushService JioCommandReceiver JioRemoteDiagnostics JioSurveillance JioSmartStats JioSTBSetup JioSimpleSetup JioUniversalSetup JioSettings TR069 PODLogService JioAdc AKA Bioscope JioMemoryManager JioAppOptimizer JioBackgroundScheduler JioSTBInactivityTimer JioStbWidget JioVoice JioScreensaver PackageInstaller JioLiveTV; do
+for b in JioLauncher JioHttpUpdate JioUsbUpdate JioAdsPushService JioCommandReceiver JioRemoteDiagnostics JioSurveillance JioSmartStats JioSTBSetup JioSimpleSetup JioUniversalSetup JioSettings TR069 PODLogService JioAdc AKA Bioscope JioMemoryManager JioAppOptimizer JioBackgroundScheduler JioSTBInactivityTimer JioStbWidget JioVoice JioScreensaver BTRemoteServer PackageInstaller JioLiveTV; do
     rm -rf "$SROOT/priv-app/$b"
 done
 
