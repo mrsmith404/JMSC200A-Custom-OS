@@ -11,6 +11,21 @@ A **100% reset-proof, debloated, Google TV–styled Custom OS** built and verifi
 
 ---
 
+## Easiest 1-Click Start (No Manual File Hunting!)
+
+> **Prerequisites first:** Your `JMSC200A` STB must already have ADB enabled ([Housekeeping-PoC](https://github.com/JFC-Group/Housekeeping-PoC)) and an **unlocked bootloader + Magisk root** ([jiostb-rooted](https://github.com/NENGTI/jiostb-rooted)), plus a **USB-A to USB-A Male data cable (without OTG)** plugged into the STB's **USB 2.0 (black)** port.
+
+1. Click **`Code` → `Download ZIP`** on this repo (or `git clone https://github.com/mrsmith404/JMSC200A-Custom-OS.git`) and extract the folder.
+2. Double-click **`1-Click-Flash.bat`**.
+3. The script **automatically** handles everything for you:
+   - Downloads Google `platform-tools` (`adb.exe` / `fastboot.exe`) if not installed.
+   - Downloads the prebuilt `v4.0.0` ROM images from [Releases](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0), extracts `super_custom.img.zip`, and verifies SHA-256 checksums.
+   - Reboots your STB to `bootloader`, guides you through the 2-second USB replug if `????????????` appears, transitions to `fastbootd`, and flashes everything (`~2m 15s`).
+
+*(Prefer manual download? Grab `JMSC200A-v4.0.0-FlashKit.zip` + the `.img` files from [Releases `v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0) into one folder, extract `JMSC200A-v4.0.0-FlashKit.zip`, and double-click `1-Click-Flash.bat`.)*
+
+---
+
 ## Features & Changes Over Stock Jio OS
 
 | Category | Included / Modified |
@@ -94,12 +109,10 @@ On `JMSC200A` (`ohm`), running `adb reboot fastboot` directly often causes `fast
 
 ---
 
-## Option A: 1-Click Flashing (Prebuilt Release Bundle)
+## Option A: 1-Click Flashing (Automatic or Manual Release Download)
 
-1. Install **Android SDK Platform-Tools** (`adb.exe` & `fastboot.exe` in `PATH`, or copy them into `.\platform-tools\`).
-2. Download all files from **[Releases → `v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0)** (`super_custom.img.zip`, `boot_a.img`, `odm_ext_custom.img`, `vbmeta_a.img`, `vbmeta_system_a.img`) and place them directly into **`release\`** *(you can extract `super_custom.img.zip`, or leave it zipped inside `release\` and the script will extract it automatically)*.
-3. Double-click **`1-Click-Flash.bat`** (or run `.\scripts\guided_flash.ps1`):
-   - Automatically handles `adb reboot bootloader`, guides you through the 2-second laptop replug if `????????????` appears, transitions to `fastbootd`, disables AVB/verity (`vbmeta_a`, `vbmeta_system_a`), flashes `boot_a`, `odm_ext_a`, `super_custom.img`, and reboots (`~2m 15s`).
+- **Automatic (Recommended):** Just extract the repo ZIP and double-click **`1-Click-Flash.bat`**. It automatically downloads `platform-tools` (if missing) + all [`v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0) images, verifies SHA-256, extracts `super_custom.img.zip`, and flashes via `bootloader` → `fastbootd`.
+- **Manual / Offline:** Download all assets from **[Releases → `v4.0.0`](https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/tag/v4.0.0)** into `release\` (or beside `1-Click-Flash.bat`), then double-click **`1-Click-Flash.bat`**.
 
 ### Rollback to Stock Anytime
 With your backed-up stock files in `backup_stock\dump\`, double-click **`1-Click-Restore.bat`** to restore `vbmeta_a`, `vbmeta_system_a`, `boot_a`, `odm_ext_a`, `logo`, and `super_stock.img`.

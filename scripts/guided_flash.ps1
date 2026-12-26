@@ -2,39 +2,129 @@ param(
     [switch]$Restore
 )
 
-$ErrorActionPreference = "Continue"
+$ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
+$RelDir = Join-Path $RepoRoot "release"
+$ReleaseBaseUrl = "https://github.com/mrsmith404/JMSC200A-Custom-OS/releases/download/v4.0.0"
 
-function Resolve-Tool([string]$Name) {
-    $cmd = Get-Command $Name -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    $candidates = @(
-        (Join-Path $RepoRoot "platform-tools\$Name"),
-        (Join-Path $env:LOCALAPPDATA "Android\Sdk\platform-tools\$Name"),
-        (Join-Path $env:USERPROFILE "Downloads\STB\platform-tools\$Name"),
-        (Join-Path $env:USERPROFILE "Downloads\platform-tools\$Name")
-    )
-    foreach ($c in $candidates) {
-        if (Test-Path $c) { return $c }
+function Ensure-PlatformTools {
+    $cmdAdb = Get-Command "adb.exe" -ErrorAction SilentlyContinue
+    $cmdFb = Get-Command "fastboot.exe" -ErrorAction SilentlyContinue
+    if ($cmdAdb -and $cmdFb) {
+        return @{ Adb = $cmdAdb.Source; Fastboot = $cmdFb.Source }
     }
-    throw "Missing $Name! Download Android SDK Platform-Tools and add to PATH or .\platform-tools\"
+    $localDirs = @(
+        (Join-Path $RepoRoot "platform-tools"),
+        (Join-Path $env:LOCALAPPDATA "Android\Sdk\platform-tools"),
+        (Join-Path $env:USERPROFILE "Downloads\STB\platform-tools"),
+        (Join-Path $env:USERPROFILE "Downloads\platform-tools")
+    )
+    foreach ($d in $localDirs) {
+        $a = Join-Path $d "adb.exe"
+        $f = Join-Path $d "fastboot.exe"
+        if ((Test-Path $a) -and (Test-Path $f)) {
+            return @{ Adb = $a; Fastboot = $f }
+        }
+    }
+    Write-Host "[*] Android Platform-Tools (adb/fastboot) not found. Downloading official Google zip..." -ForegroundColor Cyan
+    $ptZip = Join-Path $RepoRoot "platform-tools-latest-windows.zip"
+    & curl.exe -L --fail --progress-bar -o $ptZip "https://dl.google.com/android/repository/platform-tools-latest-windows.zip"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to download platform-tools." }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($ptZip, $RepoRoot)
+    Remove-Item $ptZip -Force -ErrorAction SilentlyContinue
+    return @{
+        Adb = (Join-Path $RepoRoot "platform-tools\adb.exe")
+        Fastboot = (Join-Path $RepoRoot "platform-tools\fastboot.exe")
+    }
 }
 
-$Adb = Resolve-Tool "adb.exe"
-$Fastboot = Resolve-Tool "fastboot.exe"
+function Ensure-ReleaseImages {
+    if (-not (Test-Path $RelDir)) { New-Item -ItemType Directory -Force -Path $RelDir | Out-Null }
+
+    # Move any downloaded images placed next to 1-Click-Flash.bat into release\
+    foreach ($fn in @("boot_a.img", "odm_ext_custom.img", "logo_custom.img", "vbmeta_a.img", "vbmeta_system_a.img", "super_custom.img", "super_custom.img.zip", "sha256sums.txt")) {
+        $rootCopy = Join-Path $RepoRoot $fn
+        $relCopy = Join-Path $RelDir $fn
+        if ((Test-Path $rootCopy) -and -not (Test-Path $relCopy)) {
+            Move-Item $rootCopy $relCopy -Force
+        }
+    }
+
+    $needed = @("vbmeta_a.img", "vbmeta_system_a.img", "boot_a.img", "odm_ext_custom.img")
+    $missing = @($needed | Where-Object { -not (Test-Path (Join-Path $RelDir $_)) })
+    $hasSuper = (Test-Path (Join-Path $RelDir "super_custom.img")) -or (Test-Path (Join-Path $RelDir "super_custom.img.zip"))
+    if (-not $hasSuper) { $missing += "super_custom.img.zip" }
+
+    if ($missing.Count -gt 0) {
+        Write-Host "[*] Missing ROM image(s) in release\: $($missing -join ', ')" -ForegroundColor Yellow
+        $ans = Read-Host "Download prebuilt v4.0.0 ROM images from GitHub Release now (~1.01 GB)? [Y/n]"
+        if ($ans -and $ans -notmatch '^[Yy]') {
+            throw "Cannot flash without required images in $RelDir"
+        }
+        $missing += "sha256sums.txt"
+        foreach ($f in ($missing | Select-Object -Unique)) {
+            $dst = Join-Path $RelDir $f
+            $url = "$ReleaseBaseUrl/$f"
+            Write-Host "[*] Downloading $f ..." -ForegroundColor Cyan
+            & curl.exe -L --fail --progress-bar -o $dst $url
+            if ($LASTEXITCODE -ne 0) { throw "Failed to download $url" }
+        }
+    }
+
+    $superImg = Join-Path $RelDir "super_custom.img"
+    $superZip = Join-Path $RelDir "super_custom.img.zip"
+    if (-not (Test-Path $superImg) -and (Test-Path $superZip)) {
+        Write-Host "[*] Extracting super_custom.img.zip -> release\super_custom.img ..." -ForegroundColor Cyan
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [System.IO.Compression.ZipFile]::ExtractToDirectory($superZip, $RelDir)
+    }
+
+    $sumsFile = Join-Path $RelDir "sha256sums.txt"
+    if (Test-Path $sumsFile) {
+        Write-Host "[*] Verifying SHA-256 checksums..." -ForegroundColor Cyan
+        $map = @{}
+        Get-Content $sumsFile | ForEach-Object {
+            if ($_ -match '^([0-9a-fA-F]{64})\s+(.+)$') {
+                $map[$matches[2].Trim()] = $matches[1].ToLower()
+            }
+        }
+        foreach ($f in @("boot_a.img", "odm_ext_custom.img", "vbmeta_a.img", "vbmeta_system_a.img", "super_custom.img")) {
+            $p = Join-Path $RelDir $f
+            if ($map.ContainsKey($f) -and (Test-Path $p)) {
+                $h = (Get-FileHash $p -Algorithm SHA256).Hash.ToLower()
+                if ($h -ne $map[$f]) {
+                    throw "SHA-256 mismatch for $f! Expected $($map[$f]), got $h"
+                }
+            }
+        }
+        Write-Host "[+] Checksums verified OK." -ForegroundColor Green
+    }
+}
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 if ($Restore) {
     Write-Host "  JMSC200A Stock ROM Restorer (mrsmith404)" -ForegroundColor Yellow
 } else {
-    Write-Host "  JMSC200A Custom TV OS Flasher (mrsmith404)" -ForegroundColor Green
+    Write-Host "  JMSC200A Custom TV OS v4.0.0 Flasher (mrsmith404)" -ForegroundColor Green
 }
 Write-Host "==========================================================" -ForegroundColor Cyan
+
+$tools = Ensure-PlatformTools
+$Adb = $tools.Adb
+$Fastboot = $tools.Fastboot
+
+if (-not $Restore) {
+    Ensure-ReleaseImages
+}
+
+$ErrorActionPreference = "Continue"
+Write-Host ""
 Write-Host "IMPORTANT HARDWARE CHECK:" -ForegroundColor Yellow
 Write-Host "  1. Model MUST be JMSC200A (ohm / Amlogic sc2) with UNLOCKED bootloader."
-Write-Host "  2. Plug your USB cable into the STB's USB 2.0 (BLACK) port"
-Write-Host "     (NOT the blue USB 3.1 port - USB 3.1 is host-only!)."
+Write-Host "  2. Use a standard USB-A to USB-A Male data cable (without OTG)."
+Write-Host "  3. Plug cable into STB's USB 2.0 (BLACK) port (NOT the blue USB 3.1 port)."
 Write-Host ""
 
 $fbDevs = & $Fastboot devices
