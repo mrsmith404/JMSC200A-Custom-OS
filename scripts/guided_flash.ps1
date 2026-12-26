@@ -153,12 +153,26 @@ while ($true) {
         $badDrv = $false
         foreach ($p in $fbPnp) {
             $prov = (Get-PnpDeviceProperty -InstanceId $p.InstanceId -KeyName DEVPKEY_Device_DriverProvider -ErrorAction SilentlyContinue).Data
-            if ($p.Status -ne 'OK' -or ($prov -match 'OPPO|Legacy')) { $badDrv = $true }
+            if ($p.Status -ne 'OK' -or ($prov -notmatch 'Google')) { $badDrv = $true }
         }
         if ($badDrv) {
-            Write-Host "[!] Windows sees STB USB device, but driver is missing or outdated (e.g. OPPO 2012 legacy driver)!" -ForegroundColor Red
-            Write-Host "    Fix: Win+X -> Device Manager -> Right-click 'Android' / 'Android Bootloader Interface'" -ForegroundColor Yellow
-            Write-Host "      -> Update driver -> Browse my computer -> Let me pick -> Universal Serial Bus devices -> WinUsb Device" -ForegroundColor Yellow
+            $drvDir = Join-Path $RepoRoot "usb_driver"
+            $infPath = Join-Path $drvDir "android_winusb.inf"
+            if (-not (Test-Path $infPath)) {
+                Write-Host "[*] Downloading official Google USB Driver into .\usb_driver\ ..." -ForegroundColor Cyan
+                $drvZip = Join-Path $RepoRoot "latest_usb_driver_windows.zip"
+                & curl.exe -L --fail --progress-bar -o $drvZip "https://dl.google.com/android/repository/latest_usb_driver_windows.zip"
+                if ($LASTEXITCODE -eq 0) {
+                    Add-Type -AssemblyName System.IO.Compression.FileSystem
+                    [System.IO.Compression.ZipFile]::ExtractToDirectory($drvZip, $RepoRoot)
+                    Remove-Item $drvZip -Force -ErrorAction SilentlyContinue
+                }
+            }
+            Write-Host "[!] STB is connected in USB, but Google USB Driver (android_winusb.inf) is required!" -ForegroundColor Red
+            Write-Host "    Fix: Win+X -> Device Manager -> Right-click 'USB download gadget' / 'Android'" -ForegroundColor Yellow
+            Write-Host "      -> Update driver -> Browse my computer -> Let me pick -> Have Disk -> Browse:" -ForegroundColor Yellow
+            Write-Host "         $infPath" -ForegroundColor Cyan
+            Write-Host "      -> Select 'Android Bootloader Interface' -> Next/Yes." -ForegroundColor Yellow
         } else {
             Write-Host "[!] No fastboot device detected yet." -ForegroundColor Yellow
         }

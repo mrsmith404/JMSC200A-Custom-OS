@@ -79,20 +79,15 @@ The `JMSC200A` has two USB ports:
 - Use a **USB-A to USB-A Male data cable (standard, without OTG)** — PC/Laptop USB-A port ↔ STB **USB 2.0 (black)** port.
 - *(Note: Standard USB-A to USB-C cables do not work reliably for this box; use a direct USB-A to USB-A data cable.)*
 
-### 3. First-Time Windows Fastboot Driver Setup (If Not Installed Already)
-If your Windows PC has never flashed an Android device before, Windows may show **`Android`** with a yellow warning triangle (`!`) under **Other devices** in Device Manager, and `fastboot devices` will stay empty:
+### 3. First-Time Windows Fastboot Driver Setup (IMPORTANT!)
+Generic Windows **`WinUsb Device`** does **not** register Android's WinUSB interface GUID, and outdated 2012 vendor drivers (`OPPO, Inc.`) can hide `fastboot devices`. You **must** install the official **Google USB Driver** (`android_winusb.inf` natively supports both `VID_18D1&PID_0D02` and `PID_4EE0`):
 
-- **Method 1 — Built-in Windows WinUSB Driver (No extra download needed):**
-  1. Keep your STB connected in `bootloader` (or `fastbootd`) mode via the **USB 2.0 (black)** port.
-  2. Press **`Win + X`** → open **Device Manager** → expand **Other devices** (or **Android Device**).
-  3. Right-click **`Android`** / **`Android Bootloader Interface`** → **Update driver**.
-  4. Click **Browse my computer for drivers** → **Let me pick from a list of available drivers on my computer**.
-  5. Select **Universal Serial Bus devices** → **WinUsb Device** (click **Yes** on the warning prompt).
-  6. *(Important: If it shows a yellow `!` again after entering `fastbootd` (`PID_4EE0`), repeat steps 3–5 once more for `fastbootd`.)*
-
-- **Method 2 — Official Google USB Driver (Alternative):**
-  - Download the official **[Google USB Driver](https://developer.android.com/studio/run/win-usb)** (`latest_usb_driver_windows.zip`), extract it, and in **Update driver → Browse → Have Disk** select `android_winusb.inf` → **Android Bootloader Interface**.
-  - *(Windows 10/11 **Settings → Windows Update → Advanced options → Optional updates → Driver updates** also lists Google Android Bootloader Interface once the box is plugged in.)*
+1. Keep your STB connected in `bootloader` (or `fastbootd`) mode via the **USB 2.0 (black)** port.
+2. Download **[Google USB Driver (`latest_usb_driver_windows.zip`)](https://developer.android.com/studio/run/win-usb)** and extract it *(note: `1-Click-Flash.bat` automatically downloads it into `.\usb_driver\` if it detects a missing/outdated driver)*.
+3. Press **`Win + X`** → open **Device Manager** → locate **`USB download gadget`** / **`Android`** / **`Android Bootloader Interface`** (under *Other devices*, *Universal Serial Bus devices*, or *AndroidUsbDeviceClass*).
+4. Right-click it → **Update driver** → **Browse my computer for drivers** → **Let me pick from a list of available drivers on my computer**.
+5. Click **Have Disk...** → **Browse...** → select **`usb_driver\android_winusb.inf`** → choose **`Android Bootloader Interface`** (or **`Android ADB Interface`**) → **Next / Yes**.
+6. *(Important: If Windows shows a yellow `!` again after rebooting into `fastbootd` (`PID_4EE0`), repeat steps 4–5 once more for `fastbootd`.)*
 
 ### 4. Why Can't You Flash `super_custom.img` From a Pendrive?
 1. **Stock Recovery** only accepts **OTA `.zip` packages signed by Reliance Jio's private key** (`Secure boot - yes`); unsigned zips and raw `.img` files are rejected.
@@ -117,7 +112,7 @@ On `JMSC200A` (`ohm`), running `adb reboot fastboot` directly often causes `fast
 ### 6. Troubleshooting: If Fastboot Still Does Not Detect (`< waiting for any device >` / `????????????`)
 - **Wrong order:** If you ran `adb reboot fastboot` directly instead of `adb reboot bootloader` first, reboot back to Android (`Reboot system now`) and start from `adb reboot bootloader` with the USB-A to USB-A cable already plugged into the **USB 2.0 (black)** port.
 - **Serial stays `????????????` or blank:** Unplug the cable from the **PC/laptop** for 2 seconds and plug it back in while leaving the STB end connected.
-- **Driver conflict (shows `OK` in Device Manager, missing in `fastboot devices`):** Old vendor drivers (such as `OPPO, Inc. 2012 android_winusb.inf`) show `OK` in Device Manager yet cause `fastboot devices` to return blank or `????????????`. Follow **Section 3 (Method 1 — WinUsb Device)** above to replace the driver with **`Universal Serial Bus devices → WinUsb Device`** (or latest Google **`Android Bootloader Interface`**).
+- **Driver conflict (shows `OK` in Device Manager, missing in `fastboot devices`):** Generic `WinUsb Device` lacks Android's WinUSB interface GUID (`{f72fe0d4-cbcb-407d-8814-9ed673d0dd6b}`), and old vendor drivers (`OPPO, Inc. 2012`) cause `fastboot devices` to return blank or `????????????`. Follow **Section 3** above to install the official **Google USB Driver** (`usb_driver\android_winusb.inf` → **`Android Bootloader Interface`**).
 
 ---
 
